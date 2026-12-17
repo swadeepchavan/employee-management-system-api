@@ -4,8 +4,10 @@
 # model remove the "{}" from the fixture names and add the columns immediately
 # below each fixture, per the syntax in the comments below
 #
-one: {}
-# column: value
-#
-two: {}
-# column: value
+one:
+  employee_code: XP999
+  first_name: John
+  last_name: Doe
+  designation: Developer
+  joining_date: 2026-12-17
+  employment_status: active

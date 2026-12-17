@@ -5,7 +5,9 @@ class Employee < ApplicationRecord
     validates :employee_code,
     presence: true,
     uniqueness: true,
-    format: {with: /\AXP\d+\z/, message: "must start with 'XP' followed by digits"},
+    format: { 
+    with: /\AXP\d+\z/,
+    message: "must start with 'XP' followed by digits"},
     on: :update # we are validating this afer updating because we are generating employee code after creating the record
 
     validates :first_name, :last_name, :designation, :joining_date,
