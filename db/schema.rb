@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_065427) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_034942) do
   create_table "employees", force: :cascade do |t|
     t.string "employee_code"
     t.string "first_name", null: false
@@ -21,6 +21,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_065427) do
     t.string "employment_status", default: "active", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "manager_id"
     t.index ["employee_code"], name: "index_employees_on_employee_code", unique: true
+    t.index ["manager_id"], name: "index_employees_on_manager_id"
   end
+
+  add_foreign_key "employees", "employees", column: "manager_id"
 end

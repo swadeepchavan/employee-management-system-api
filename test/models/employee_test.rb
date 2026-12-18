@@ -71,4 +71,38 @@ class EmployeeTest < ActiveSupport::TestCase
     assert_not employee.persisted?, "Employee should not be saved with an invalid employment status"
     assert_includes employee.errors[:employment_status], "is not included in the list"
   end
+
+  test "should assign manager and team members correctly" do
+    amit = Employee.create!(
+    first_name: "Amit",
+    last_name: "Patil",
+    designation: "Manager",
+    joining_date: Date.current
+  )
+   rahul = Employee.create!(
+    first_name: "Rahul",
+    last_name: "Sharma",
+    designation: "Developer",
+    joining_date: Date.current
+  )
+    rahul.update!(manager: amit)
+    rahul.save!
+  
+    assert_equal amit, rahul.manager, "Rahul's manager should be Amit"
+    assert_includes amit.team_members, rahul, "Amit's team members should include Rahul"
+  end
+
+  test "should save the employee without a manager" do
+    ceo = Employee.create!(
+      first_name: "Swadeep",
+      last_name: "Chavan",
+      phone: "9876543210",
+      designation: "CEO",
+      joining_date: Date.today,
+      employment_status: "active"
+    )
+
+    assert ceo.persisted?, "ceo should be saved successfully"
+    assert_nil ceo.manager, "ceo should not have a manager"
+  end
  end

@@ -1,6 +1,15 @@
 class Employee < ApplicationRecord
     after_create :generate_employee_code # generating employee code
-   
+
+    belongs_to :manager,
+              class_name: "Employee",
+              foreign_key: "manager_id",
+              optional: true
+
+    has_many :team_members,
+         class_name: "Employee",
+         foreign_key: "manager_id"
+
     # validations
     validates :employee_code,
     presence: true,
