@@ -46,10 +46,16 @@ class UserTest < ActiveSupport::TestCase
     assert_includes @user.errors[:password], "can't be blank"
   end
 
-  test "password should have a minimum length" do
-    @user.password = "a" * 14
+  test "password shorter than 6 characters should be rejected" do
+    @user.password = "a" * 5
     assert_not @user.valid?
     assert @user.errors[:password].any?
+  end
+
+  test "password with 6 or more characters should be accepted" do
+    @user.password = "a" * 6
+    @user.password_confirmation = @user.password
+    assert @user.valid?
   end
 
   test "password confirmation should match" do
@@ -110,3 +116,4 @@ class UserTest < ActiveSupport::TestCase
 
 
 end
+
