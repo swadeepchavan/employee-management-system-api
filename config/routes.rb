@@ -7,4 +7,14 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+  namespace :api do
+    namespace :v1 do
+      resources :employees, only: [:index, :show, :create, :update] do
+        member do
+          patch :deactivate
+          patch :activate
+        end
+      end
+    end
+  end
 end
