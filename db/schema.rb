@@ -26,5 +26,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_034942) do
     t.index ["manager_id"], name: "index_employees_on_manager_id"
   end
 
+  create_table "users", force: :cascade do |t|
+    t.string "email", null: false
+    t.string "password_digest", null: false
+    t.string "role", default: "employee", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["role"], name: "index_users_single_admin", unique: true, where: "role = 'admin'"
+  end
+
   add_foreign_key "employees", "employees", column: "manager_id"
 end
