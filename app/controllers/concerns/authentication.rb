@@ -21,7 +21,7 @@ module Authentication
 
     return unauthorized unless payload
 
-    @current_user = User.find_by(id: payload["sub"])
+    @current_user = Employee.find_by(id: payload["sub"])
 
     unauthorized unless @current_user
   end

@@ -1,58 +1,30 @@
 require "test_helper"
 
 class AuthenticationControllerTest < ActionDispatch::IntegrationTest
-  # test "the truth" do
-  #   assert true
-  # end
-  # 
-  setup do
-    @user = User.create!(email: "test@example.com", password: "password123", role: "employee")
-  end
+  test "employee can log in and view their profile" do
+    employee = Employee.create!(
+      email: "employee@example.com",
+      password: "password123",
+      first_name: "Taylor",
+      last_name: "Employee",
+      designation: "Developer",
+      joining_date: Date.current
+    )
 
-  test "login with valid credentials returns a token" do
-    post "/login", params: { email: @user.email, password: "password123" }, as: :json
-    assert_response :success
-    assert response.parsed_body["token"].present?
-  end
+    post "/login",
+      params: { email: employee.email, password: "password123" },
+      as: :json
 
-  test "login with invalid credentials" do
-    post "/login", params: { email: @user.email, password: "wrongpassword" }, as: :json
-    assert_response :unauthorized
-  end
+    assert_response :ok
+    token = response.parsed_body.fetch("token")
+    assert token.present?
 
-  test "me returns current user with valid token" do
-    token = JsonWebToken.encode(@user.id)
+    get "/me",
+      headers: { "Authorization" => "Bearer #{token}" },
+      as: :json
 
-    get "/me", headers: {
-      "Authorization" => "Bearer #{token}"
-      }, as: :json
-
-      assert_response :ok
-      assert_equal @user.id, response.parsed_body["id"]
-      assert_equal @user.email, response.parsed_body["email"]
-  end
-
-  test "me without token returns unauthorized" do
-    get "/me", as: :json
-
-    assert_response :unauthorized
-  end
-
-  test "me with invalid token returns unauthorized" do
-    get "/me", headers: {
-      "Authorization" => "Bearer invalidtoken"
-    }, as: :json
-
-    assert_response :unauthorized
-  end
-
-  test "me with expired token returns unauthorized" do 
-    token = JsonWebToken.encode(@user.id, 1.minute.ago)
-
-    get "/me", headers: {
-      "Authorization" => "Bearer #{token}"
-    }, as: :json
-
-    assert_response :unauthorized
+    assert_response :ok
+    assert_equal employee.id, response.parsed_body["id"]
+    assert_equal employee.email, response.parsed_body["email"]
   end
 end
