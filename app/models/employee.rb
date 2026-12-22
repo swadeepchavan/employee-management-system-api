@@ -1,34 +1,46 @@
+
 class Employee < ApplicationRecord
-    after_create :generate_employee_code # generating employee code
+  has_secure_password
 
-    belongs_to :manager,
-              class_name: "Employee",
-              foreign_key: "manager_id",
-              optional: true
+  # Manager hierarchy
+  belongs_to :manager,
+             class_name: "Employee",
+             foreign_key: "manager_id",
+             optional: true,
+             inverse_of: :team_members # this is the inverse association for the manager relationship, it helps Rails understand the relationship between an employee and their manager, allowing for easier querying and manipulation of the associated records.
 
-    has_many :team_members,
-         class_name: "Employee",
-         foreign_key: "manager_id"
+  has_many :team_members,
+           class_name: "Employee",
+           foreign_key: "manager_id",
+           dependent: :nullify,
+           inverse_of: :manager # we need to specify the inverse_of for the team_members association as well, so that Rails can correctly associate team members with their manager.
 
-    belongs_to :user, optional: true, inverse_of: :employee
-    # validations
-    validates :employee_code,
-    presence: true,
-    uniqueness: true,
-    format: {
-    with: /\AXP\d+\z/,
-    message: "must start with 'XP' followed by digits" },
-    on: :update # we are validating this afer updating because we are generating employee code after creating the record
+  # Role management
+  enum :role, {
+    employee: "employee",
+    manager: "manager",
+    admin: "admin",
+    hr: "hr"
+  }, validate: true
 
-    validates :first_name, :last_name, :designation, :joining_date,
-    presence: true
+  # Email normalization
+  normalizes :email, with: ->(email) { email.downcase.strip }
 
-    validates :employment_status,
-    inclusion:  { in: %w[active inactive] }
+  # Validations
+  validates :email,
+            presence: true,
+            uniqueness: true,
+            format: { with: URI::MailTo::EMAIL_REGEXP }
 
-    private
-    # generating employee code
-    def generate_employee_code
-      update!(employee_code: "XP#{id}")
-    end
+  validates :role, uniqueness: true, if: :admin?
+
+  validates :password,
+            length: { minimum: 6 },
+            allow_nil: true
+
+  validates :first_name, :last_name, :designation, :joining_date,
+            presence: true
+
+  validates :employment_status,
+            inclusion: { in: %w[active inactive] }
 end

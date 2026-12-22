@@ -2,19 +2,30 @@ class AuthenticationController < ApplicationController
   skip_before_action :authenticate_user, only: :login
 
   def login
-    @user = User.authenticate_by(email: params[:email], password: params[:password])
+    @employee = Employee.authenticate_by(
+      email: params[:email],
+      password: params[:password]
+    )
 
-    if @user 
-      @token = JsonWebToken.encode(@user.id)
+    if @employee
+      unless @employee.employment_status == "active"
+        return render json: {
+          error: "Your account is inactive"
+        }, status: :forbidden
+      end
+
+      @token = JsonWebToken.encode(@employee.id)
 
       render :login, formats: [:json], status: :ok
     else
-      render json: { error: "Invalid email or password" }, status: :unauthorized
+      render json: {
+        error: "Invalid email or password"
+      }, status: :unauthorized
     end
   end
 
   def me
-    @user = current_user
+    @employee = current_user
     render :me, formats: [:json], status: :ok
   end
 end
