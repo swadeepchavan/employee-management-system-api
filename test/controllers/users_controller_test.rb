@@ -12,18 +12,20 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
       joining_date: Date.current
     )
 
-    assert_difference("Employee.count", 1) do
-      create_employee(admin, "hr")
+    JsonWebToken.stub(:secret_key, "test-jwt-secret") do
+      assert_difference("Employee.count", 1) do
+        create_employee(admin, "hr")
+      end
+
+      assert_response :created
+      assert_equal "hr", response.parsed_body.dig("user", "role")
+
+      assert_no_difference("Employee.count") do
+        create_employee(admin, "admin")
+      end
+
+      assert_response :forbidden
     end
-
-    assert_response :created
-    assert_equal "hr", response.parsed_body.dig("user", "role")
-
-    assert_no_difference("Employee.count") do
-      create_employee(admin, "admin")
-    end
-
-    assert_response :forbidden
   end
 
   private

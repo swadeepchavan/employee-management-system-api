@@ -11,20 +11,22 @@ class AuthenticationControllerTest < ActionDispatch::IntegrationTest
       joining_date: Date.current
     )
 
-    post "/login",
-      params: { email: employee.email, password: "password123" },
-      as: :json
+    JsonWebToken.stub(:secret_key, "test-jwt-secret") do
+      post "/login",
+        params: { email: employee.email, password: "password123" },
+        as: :json
 
-    assert_response :ok
-    token = response.parsed_body.fetch("token")
-    assert token.present?
+      assert_response :ok
+      token = response.parsed_body.fetch("token")
+      assert token.present?
 
-    get "/me",
-      headers: { "Authorization" => "Bearer #{token}" },
-      as: :json
+      get "/me",
+        headers: { "Authorization" => "Bearer #{token}" },
+        as: :json
 
-    assert_response :ok
-    assert_equal employee.id, response.parsed_body["id"]
-    assert_equal employee.email, response.parsed_body["email"]
+      assert_response :ok
+      assert_equal employee.id, response.parsed_body["id"]
+      assert_equal employee.email, response.parsed_body["email"]
+    end
   end
 end
