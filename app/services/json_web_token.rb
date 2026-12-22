@@ -18,7 +18,9 @@ class JsonWebToken
   end
 
   def self.secret_key
-    Rails.application.credentials.dig(:jwt, :secret_key).presence || raise("JWT secret key is missing")
+    Rails.application.credentials.dig(:jwt, :secret_key).presence ||
+      ENV["JWT_SECRET_KEY"].presence ||
+      raise("JWT secret key is missing")
   end
 
   private_class_method :secret_key

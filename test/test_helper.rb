@@ -1,4 +1,6 @@
 ENV["RAILS_ENV"] ||= "test"
+require "securerandom"
+ENV["JWT_SECRET_KEY"] ||= SecureRandom.hex(32)
 require_relative "../config/environment"
 require "rails/test_help"
 
