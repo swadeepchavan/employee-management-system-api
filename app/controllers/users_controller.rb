@@ -8,13 +8,17 @@ class UsersController < ApplicationController
 
   def create
     attributes = employee_params
-    requested_role = attributes[:role].presence || "employee"
+    requested_role = params.require(:employee).fetch(:role, "employee")
+    requested_role = "employee" if requested_role.blank?
 
-    unless ALLOWED_ROLES.fetch(current_user.role, []).include?(requested_role)
+    unless requested_role.is_a?(String) &&
+        ALLOWED_ROLES.fetch(current_user.role, []).include?(requested_role)
       return forbidden
     end
 
     @employee = Employee.new(attributes)
+    @employee.role = requested_role
+    @employee.manager_id = params.require(:employee).fetch(:manager_id, nil)
 
     if @employee.save
       render :create, formats: [ :json ], status: :created
@@ -35,7 +39,6 @@ class UsersController < ApplicationController
     params.require(:employee).permit(
       :email,
       :password,
-      :role,
       :first_name,
       :last_name,
       :phone,

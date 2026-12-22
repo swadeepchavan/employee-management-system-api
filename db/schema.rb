@@ -10,34 +10,27 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_054954) do
-  create_table "employees", force: :cascade do |t|
-    t.string "employee_code"
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_051832) do
+  # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_catalog.plpgsql"
+
+  create_table "employees", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "email", null: false
+    t.string "password_digest", null: false
+    t.string "role", default: "employee", null: false
     t.string "first_name", null: false
     t.string "last_name", null: false
     t.string "phone"
     t.string "designation", null: false
     t.date "joining_date", null: false
     t.string "employment_status", default: "active", null: false
+    t.uuid "manager_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "manager_id"
-    t.integer "user_id"
-    t.index ["employee_code"], name: "index_employees_on_employee_code", unique: true
+    t.index ["email"], name: "index_employees_on_email", unique: true
     t.index ["manager_id"], name: "index_employees_on_manager_id"
-    t.index ["user_id"], name: "index_employees_on_user_id", unique: true
-  end
-
-  create_table "users", force: :cascade do |t|
-    t.string "email", null: false
-    t.string "password_digest", null: false
-    t.string "role", default: "employee", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["email"], name: "index_users_on_email", unique: true
-    t.index ["role"], name: "index_users_single_admin", unique: true, where: "role = 'admin'"
+    t.index ["role"], name: "index_employees_single_admin", unique: true, where: "((role)::text = 'admin'::text)"
   end
 
   add_foreign_key "employees", "employees", column: "manager_id"
-  add_foreign_key "employees", "users"
 end
