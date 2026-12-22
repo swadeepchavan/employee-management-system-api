@@ -17,7 +17,7 @@ class UsersController < ApplicationController
     @employee = Employee.new(attributes)
 
     if @employee.save
-      render :create, formats: [:json], status: :created
+      render :create, formats: [ :json ], status: :created
     else
       render json: {
         errors: @employee.errors.full_messages

@@ -29,7 +29,7 @@ class Api::V1::EmployeesController < ApplicationController
   def create
     employee = Employee.new(employee_params)
     employee.save
-    
+
     if employee.persisted?
       render json: {
         id: employee.id,
@@ -136,11 +136,11 @@ class Api::V1::EmployeesController < ApplicationController
       }, status: :unprocessable_entity
     end
 
-    else
+  else
     render json: {
       message: "Employee not found"
     }, status: :not_found
-    end
+  end
   end
   private
   def employee_params

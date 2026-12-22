@@ -1,10 +1,8 @@
 require "test_helper"
 
 class EmployeeTest < ActiveSupport::TestCase
-
   # Test to ensure that an employee can be created successfully and that the employee code is generated correctly.
   test "should create employee with generated employee code" do
-
     employee = Employee.create(
       first_name: "Jane",
       last_name: "juliet",
@@ -33,30 +31,30 @@ class EmployeeTest < ActiveSupport::TestCase
     assert_includes employee.errors[:first_name], "can't be blank"
   end
 
- # Test to ensure no two employees can have the same employee code
-#  test "should not allow duplicate employee codes" do
-#   emp1 = Employee.create!(
-#     employee_code: "XP100",
-#     first_name: "Alice",
-#     last_name: "Smith",
-#     designation: "Developer",
-#     joining_date: Date.current,
-#     employment_status: "active"
-#   )
+  # Test to ensure no two employees can have the same employee code
+  #  test "should not allow duplicate employee codes" do
+  #   emp1 = Employee.create!(
+  #     employee_code: "XP100",
+  #     first_name: "Alice",
+  #     last_name: "Smith",
+  #     designation: "Developer",
+  #     joining_date: Date.current,
+  #     employment_status: "active"
+  #   )
 
-#   emp2 = Employee.create(
-#     employee_code: "XP100",
-#     first_name: "Bob",
-#     last_name: "Smith",
-#     designation: "Manager",
-#     joining_date: Date.current,
-#     employment_status: "active"
-#   )
+  #   emp2 = Employee.create(
+  #     employee_code: "XP100",
+  #     first_name: "Bob",
+  #     last_name: "Smith",
+  #     designation: "Manager",
+  #     joining_date: Date.current,
+  #     employment_status: "active"
+  #   )
 
-#   assert emp1.persisted?
-#   assert_not emp2.persisted?
-#   assert_includes emp2.errors[:employee_code], "has already been taken"
-#   end
+  #   assert emp1.persisted?
+  #   assert_not emp2.persisted?
+  #   assert_includes emp2.errors[:employee_code], "has already been taken"
+  #   end
 
   test "should not allow invalid employee status" do
     employee = Employee.create(
@@ -105,4 +103,4 @@ class EmployeeTest < ActiveSupport::TestCase
     assert ceo.persisted?, "ceo should be saved successfully"
     assert_nil ceo.manager, "ceo should not have a manager"
   end
- end
+end

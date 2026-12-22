@@ -1,5 +1,5 @@
 class JsonWebToken
-  ALGORITHM = 'HS256'
+  ALGORITHM = "HS256"
 
   def self.encode(user_id, exp = 1.hour.from_now)
     payload = {
@@ -18,7 +18,7 @@ class JsonWebToken
   end
 
   def self.secret_key
-    Rails.application.credentials.dig(:jwt, :secret_key).presence || raise('JWT secret key is missing')
+    Rails.application.credentials.dig(:jwt, :secret_key).presence || raise("JWT secret key is missing")
   end
 
   private_class_method :secret_key

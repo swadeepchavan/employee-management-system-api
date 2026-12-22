@@ -10,7 +10,7 @@ Rails.application.routes.draw do
   # root "posts#index"
   namespace :api do
     namespace :v1 do
-      resources :employees, only: [:index, :show, :create, :update] do
+      resources :employees, only: [ :index, :show, :create, :update ] do
         member do
           patch :deactivate
           patch :activate
@@ -19,5 +19,5 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :users, only: [:create]
+  resources :users, only: [ :create ]
 end

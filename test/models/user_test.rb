@@ -113,7 +113,4 @@ class UserTest < ActiveSupport::TestCase
     another_hr.email = "hr2@example.com"
     assert another_hr.valid?
   end
-
-
 end
-

@@ -4,7 +4,7 @@ class AuthenticationControllerTest < ActionDispatch::IntegrationTest
   # test "the truth" do
   #   assert true
   # end
-  # 
+  #
   setup do
     @user = User.create!(email: "test@example.com", password: "password123", role: "employee")
   end
@@ -46,7 +46,7 @@ class AuthenticationControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  test "me with expired token returns unauthorized" do 
+  test "me with expired token returns unauthorized" do
     token = JsonWebToken.encode(@user.id, 1.minute.ago)
 
     get "/me", headers: {

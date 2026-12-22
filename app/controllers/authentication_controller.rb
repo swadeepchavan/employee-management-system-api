@@ -16,7 +16,7 @@ class AuthenticationController < ApplicationController
 
       @token = JsonWebToken.encode(@employee.id)
 
-      render :login, formats: [:json], status: :ok
+      render :login, formats: [ :json ], status: :ok
     else
       render json: {
         error: "Invalid email or password"
@@ -26,6 +26,6 @@ class AuthenticationController < ApplicationController
 
   def me
     @employee = current_user
-    render :me, formats: [:json], status: :ok
+    render :me, formats: [ :json ], status: :ok
   end
 end
