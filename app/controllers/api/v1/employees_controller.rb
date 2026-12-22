@@ -1,23 +1,15 @@
 class Api::V1::EmployeesController < ApplicationController
   # fetchng all employees
   def index
-    employees = Employee.all
-
-      render json: {
-      employees: employees,
-      message: "Employees fetched successfully"
-    }, status: :ok
+    @employees = Employee.all
   end
 
   # fetch employee by id
   def show
-    employee = Employee.find_by(id: params[:id])
+    @employee = Employee.find_by(id: params[:id])
 
-    if employee
-      render json: {
-        employee: employee,
-        message: "Employee fetched successfully"
-      }, status: :ok
+    if @employee
+      render :show, status: :ok
     else
       render json: {
         message: "Employee not found"
@@ -50,22 +42,15 @@ class Api::V1::EmployeesController < ApplicationController
 
   # update an employee
   def update
-    employee = Employee.find_by(id: params[:id])
+    @employee = Employee.find_by(id: params[:id])
 
-    if employee
+    if @employee
       if employee.update(employee_params)
-        render json: {
-          id: employee.id,
-          employee_code: employee.employee_code,
-          name: "#{employee.first_name} #{employee.last_name}",
-          designation: employee.designation,
-          joining_date: employee.joining_date,
-          message: "Employee updated successfully"
-        }, status: :ok
+        render :update, status: :ok
       else
         render json: {
           message: "Employee update failed",
-          errors: employee.errors.full_messages
+          errors: @employee.errors.full_messages
         }, status: :unprocessable_entity
       end
     else
@@ -77,62 +62,47 @@ class Api::V1::EmployeesController < ApplicationController
 
   # deactivate an employee
   def deactivate
-  employee = Employee.find_by(id: params[:id])
+  @employee = Employee.find_by(id: params[:id])
 
-  if employee
-    if employee.employment_status == "inactive"
+  if @employee
+    if @employee.employment_status == "inactive"
       render json: {
         message: "Employee is already inactive"
       }, status: :unprocessable_entity
 
-    elsif employee.update(employment_status: "inactive")
-      render json: {
-        id: employee.id,
-        employee_code: employee.employee_code,
-        name: "#{employee.first_name} #{employee.last_name}",
-        designation: employee.designation,
-        employment_status: employee.employment_status,
-        message: "Employee deactivated successfully"
-      }, status: :ok
-
+    elsif @employee.update(employment_status: "inactive")
+      render :deactivate, status: :ok
     else
       render json: {
         message: "Employee deactivation failed",
-        errors: employee.errors.full_messages
+        errors: @employee.errors.full_messages
       }, status: :unprocessable_entity
     end
 
-  else
+    else
     render json: {
       message: "Employee not found"
     }, status: :not_found
-  end
+    end
   end
 
   # activate an employee
   def activate
-  employee = Employee.find_by(id: params[:id])
+  @employee = Employee.find_by(id: params[:id])
 
-  if employee
-    if employee.employment_status == "active"
+  if @employee
+    if @employee.employment_status == "active"
       render json: {
         message: "Employee is already active"
       }, status: :unprocessable_entity
 
-    elsif employee.update(employment_status: "active")
-      render json: {
-        id: employee.id,
-        employee_code: employee.employee_code,
-        name: "#{employee.first_name} #{employee.last_name}",
-        designation: employee.designation,
-        employment_status: employee.employment_status,
-        message: "Employee activated successfully"
-      }, status: :ok
+    elsif @employee.update(employment_status: "active")
+      render :activate, status: :ok
 
     else
       render json: {
         message: "Employee activation failed",
-        errors: employee.errors.full_messages
+        errors: @employee.errors.full_messages
       }, status: :unprocessable_entity
     end
 
@@ -142,6 +112,7 @@ class Api::V1::EmployeesController < ApplicationController
     }, status: :not_found
   end
   end
+
   private
   def employee_params
     params.require(:employee).permit(
