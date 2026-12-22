@@ -10,13 +10,14 @@ class Employee < ApplicationRecord
          class_name: "Employee",
          foreign_key: "manager_id"
 
+    belongs_to :user, optional: true, inverse_of: :employee
     # validations
     validates :employee_code,
     presence: true,
     uniqueness: true,
-    format: { 
+    format: {
     with: /\AXP\d+\z/,
-    message: "must start with 'XP' followed by digits"},
+    message: "must start with 'XP' followed by digits" },
     on: :update # we are validating this afer updating because we are generating employee code after creating the record
 
     validates :first_name, :last_name, :designation, :joining_date,

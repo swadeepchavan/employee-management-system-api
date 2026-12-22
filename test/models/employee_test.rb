@@ -87,7 +87,7 @@ class EmployeeTest < ActiveSupport::TestCase
   )
     rahul.update!(manager: amit)
     rahul.save!
-  
+
     assert_equal amit, rahul.manager, "Rahul's manager should be Amit"
     assert_includes amit.team_members, rahul, "Amit's team members should include Rahul"
   end
