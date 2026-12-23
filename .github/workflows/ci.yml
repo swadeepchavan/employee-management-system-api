@@ -87,5 +87,7 @@ jobs:
       - name: Run tests
         env:
           RAILS_ENV: test
+          DB_USERNAME: swadeep-chavan
           DB_PASSWORD: postgres
+          DB_HOST: localhost
         run: bin/rails db:test:prepare test

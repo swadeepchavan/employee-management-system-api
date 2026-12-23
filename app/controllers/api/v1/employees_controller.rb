@@ -1,110 +1,144 @@
+
 class Api::V1::EmployeesController < ApplicationController
-  include Api::V1::ErrorHandler # Error handling concern for employee-related actions
-  # fetchng all employees
+  include Api::V1::ErrorHandler
+
+  ALLOWED_ROLES = {
+    "admin" => %w[hr manager employee],
+    "hr" => %w[hr manager employee]
+  }.freeze
+
+  before_action :authorize_employee_management
+  before_action :set_employee, only: [ :show, :update, :activate, :deactivate ]
+
+  # Fetch all employees
   def index
     @employees = fetch_employees
   end
 
-  # fetch employee by id
+  # Fetch an employee
   def show
-    @employee = Employee.find_by(id: params[:id])
-
-    if @employee
-      render :show, status: :ok
-    else
-      render_error "Employee not found", :not_found
-    end
+    render :show, formats: [ :json ], status: :ok
   end
 
-  # create an employee
+  # Create an employee
   def create
-    employee = Employee.new(employee_params)
-    employee.save
+    requested_role = params.require(:employee).fetch(:role, "employee")
+    requested_role = "employee" if requested_role.blank?
 
-    if employee.persisted?
-      render json: {
-        id: employee.id,
-        employee_code: employee.employee_code,
-        name: "#{employee.first_name} #{employee.last_name}",
-        designation: employee.designation,
-        joining_date: employee.joining_date,
-        employment_status: employee.employment_status,
-        message: "Employee created successfully"
-      }, status: :created
+    unless requested_role.is_a?(String) &&
+           ALLOWED_ROLES.fetch(current_user.role, []).include?(requested_role)
+      return forbidden
+    end
+
+    @employee = Employee.new(create_employee_params)
+    @employee.role = requested_role
+
+    if @employee.save
+      render :create, formats: [ :json ], status: :created
     else
-      render json: {
-        message: "Employee creation failed",
-        errors: employee.errors.full_messages
-      }, status: :unprocessable_entity
+      render_error(
+        "Employee creation failed",
+        :unprocessable_entity,
+        @employee.errors.full_messages
+      )
     end
   end
 
-  # update an employee
+  # Update an employee
   def update
-    @employee = Employee.find_by(id: params[:id])
+    return forbidden if @employee.admin? && !current_user.admin?
 
-    if @employee
-      if @employee.update(employee_params)
-        render :update, status: :ok
-      else
-        render_error "Employee update failed", :unprocessable_entity, @employee.errors.full_messages
-      end
+    if @employee.update(update_employee_params)
+      render :update, formats: [ :json ], status: :ok
     else
-      render_error "Employee not found", :not_found
+      render_error(
+        "Employee update failed",
+        :unprocessable_entity,
+        @employee.errors.full_messages
+      )
     end
   end
 
-  # deactivate an employee
+  # Deactivate an employee
   def deactivate
-  @employee = Employee.find_by(id: params[:id])
+    return forbidden if @employee.admin?
 
-  if @employee
-    if @employee.employment_status == "inactive"
-      render_error "Employee is already inactive", :unprocessable_entity
-
-    elsif @employee.update(employment_status: "inactive")
-      render :deactivate, status: :ok
-    else
-      render_error "Employee deactivation failed", :unprocessable_entity, @employee.errors.full_messages
-    end
-
-  else
-      render_error "Employee not found", :not_found
-  end
+    update_employment_status("inactive")
   end
 
-  # activate an employee
+  # Activate an employee
   def activate
-  @employee = Employee.find_by(id: params[:id])
+    return forbidden if @employee.admin? && !current_user.admin?
 
-  if @employee
-    if @employee.employment_status == "active"
-      render_error "Employee already active", :unprocessable_entity
-
-    elsif @employee.update(employment_status: "active")
-      render :activate, status: :ok
-
-    else
-      render_error "Employee activation failed", :unprocessable_entity, @employee.errors.full_messages
-    end
-
-  else
-    render_error "Employee not found", :not_found
-  end
+    update_employment_status("active")
   end
 
   private
-  def employee_params
+
+  # Authorize employee management
+  def authorize_employee_management
+    authorize_role("admin", "hr")
+  end
+
+  # Fetch employee by ID
+  def set_employee
+    @employee = Employee.find_by(id: params[:id])
+
+    unless @employee
+      render_error("Employee not found", :not_found)
+    end
+  end
+
+  # Permitted parameters for creating an employee
+  def create_employee_params
     params.require(:employee).permit(
-    :first_name,
-    :last_name,
-    :phone,
-    :designation,
-    :joining_date,
-    :manager_id
+      :email,
+      :password,
+      :first_name,
+      :last_name,
+      :phone,
+      :designation,
+      :joining_date,
+      :manager_id
     )
   end
-  # fetching employees
+
+  # Permitted parameters for updating an employee
+  def update_employee_params
+    params.require(:employee).permit(
+      :first_name,
+      :last_name,
+      :phone,
+      :designation,
+      :joining_date
+    )
+  end
+
+  # Update employee employment status
+  def update_employment_status(status)
+    if @employee.employment_status == status
+      return render_error(
+        "Employee is already #{status}",
+        :unprocessable_entity
+      )
+    end
+
+    if @employee.update(employment_status: status)
+      if status == "active"
+        render :activate, formats: [ :json ], status: :ok
+      else
+        render :deactivate, formats: [ :json ], status: :ok
+      end
+    else
+      render_error(
+        "Employee status update failed",
+        :unprocessable_entity,
+        @employee.errors.full_messages
+      )
+    end
+  end
+
+  # Fetch all employees
   def fetch_employees
     Employee.all
   end
