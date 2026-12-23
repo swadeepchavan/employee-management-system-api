@@ -1,4 +1,7 @@
+
 class Api::V1::EmployeesController < ApplicationController
+  include Api::V1::ErrorHandler
+
   ALLOWED_ROLES = {
     "admin" => %w[hr manager employee],
     "hr" => %w[hr manager employee]
@@ -9,15 +12,11 @@ class Api::V1::EmployeesController < ApplicationController
 
   # Fetch all employees
   def index
-    @employees = Employee.all
-
-    render :index, formats: [ :json ], status: :ok
+    @employees = fetch_employees
   end
 
   # Fetch an employee
   def show
-    @message = "Employee fetched successfully"
-
     render :show, formats: [ :json ], status: :ok
   end
 
@@ -27,7 +26,7 @@ class Api::V1::EmployeesController < ApplicationController
     requested_role = "employee" if requested_role.blank?
 
     unless requested_role.is_a?(String) &&
-        ALLOWED_ROLES.fetch(current_user.role, []).include?(requested_role)
+           ALLOWED_ROLES.fetch(current_user.role, []).include?(requested_role)
       return forbidden
     end
 
@@ -37,9 +36,11 @@ class Api::V1::EmployeesController < ApplicationController
     if @employee.save
       render :create, formats: [ :json ], status: :created
     else
-      render json: {
-        errors: @employee.errors.full_messages
-      }, status: :unprocessable_entity
+      render_error(
+        "Employee creation failed",
+        :unprocessable_entity,
+        @employee.errors.full_messages
+      )
     end
   end
 
@@ -48,13 +49,13 @@ class Api::V1::EmployeesController < ApplicationController
     return forbidden if @employee.admin? && !current_user.admin?
 
     if @employee.update(update_employee_params)
-      @message = "Employee updated successfully"
-
-      render :show, formats: [ :json ], status: :ok
+      render :update, formats: [ :json ], status: :ok
     else
-      render json: {
-        errors: @employee.errors.full_messages
-      }, status: :unprocessable_entity
+      render_error(
+        "Employee update failed",
+        :unprocessable_entity,
+        @employee.errors.full_messages
+      )
     end
   end
 
@@ -74,20 +75,21 @@ class Api::V1::EmployeesController < ApplicationController
 
   private
 
+  # Authorize employee management
   def authorize_employee_management
     authorize_role("admin", "hr")
   end
 
+  # Fetch employee by ID
   def set_employee
     @employee = Employee.find_by(id: params[:id])
 
     unless @employee
-      render json: {
-        message: "Employee not found"
-      }, status: :not_found
+      render_error("Employee not found", :not_found)
     end
   end
 
+  # Permitted parameters for creating an employee
   def create_employee_params
     params.require(:employee).permit(
       :email,
@@ -101,6 +103,7 @@ class Api::V1::EmployeesController < ApplicationController
     )
   end
 
+  # Permitted parameters for updating an employee
   def update_employee_params
     params.require(:employee).permit(
       :first_name,
@@ -111,25 +114,32 @@ class Api::V1::EmployeesController < ApplicationController
     )
   end
 
+  # Update employee employment status
   def update_employment_status(status)
     if @employee.employment_status == status
-      return render json: {
-        message: "Employee is already #{status}"
-      }, status: :unprocessable_entity
+      return render_error(
+        "Employee is already #{status}",
+        :unprocessable_entity
+      )
     end
 
     if @employee.update(employment_status: status)
-      @message = if status == "active"
-                   "Employee activated successfully"
+      if status == "active"
+        render :activate, formats: [ :json ], status: :ok
       else
-                   "Employee deactivated successfully"
+        render :deactivate, formats: [ :json ], status: :ok
       end
-
-      render :show, formats: [ :json ], status: :ok
     else
-      render json: {
-        errors: @employee.errors.full_messages
-      }, status: :unprocessable_entity
+      render_error(
+        "Employee status update failed",
+        :unprocessable_entity,
+        @employee.errors.full_messages
+      )
     end
+  end
+
+  # Fetch all employees
+  def fetch_employees
+    Employee.all
   end
 end
