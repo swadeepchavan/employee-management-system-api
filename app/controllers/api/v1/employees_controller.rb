@@ -1,7 +1,8 @@
 class Api::V1::EmployeesController < ApplicationController
+  include Api::V1::ErrorHandler # Error handling concern for employee-related actions
   # fetchng all employees
   def index
-    @employees = Employee.all
+    @employees = fetch_employees
   end
 
   # fetch employee by id
@@ -11,9 +12,7 @@ class Api::V1::EmployeesController < ApplicationController
     if @employee
       render :show, status: :ok
     else
-      render json: {
-        message: "Employee not found"
-      }, status: :not_found
+      render_error "Employee not found", :not_found
     end
   end
 
@@ -45,18 +44,13 @@ class Api::V1::EmployeesController < ApplicationController
     @employee = Employee.find_by(id: params[:id])
 
     if @employee
-      if employee.update(employee_params)
+      if @employee.update(employee_params)
         render :update, status: :ok
       else
-        render json: {
-          message: "Employee update failed",
-          errors: @employee.errors.full_messages
-        }, status: :unprocessable_entity
+        render_error "Employee update failed", :unprocessable_entity, @employee.errors.full_messages
       end
     else
-      render json: {
-        message: "Employee not found"
-      }, status: :not_found
+      render_error "Employee not found", :not_found
     end
   end
 
@@ -66,24 +60,17 @@ class Api::V1::EmployeesController < ApplicationController
 
   if @employee
     if @employee.employment_status == "inactive"
-      render json: {
-        message: "Employee is already inactive"
-      }, status: :unprocessable_entity
+      render_error "Employee is already inactive", :unprocessable_entity
 
     elsif @employee.update(employment_status: "inactive")
       render :deactivate, status: :ok
     else
-      render json: {
-        message: "Employee deactivation failed",
-        errors: @employee.errors.full_messages
-      }, status: :unprocessable_entity
+      render_error "Employee deactivation failed", :unprocessable_entity, @employee.errors.full_messages
     end
 
-    else
-    render json: {
-      message: "Employee not found"
-    }, status: :not_found
-    end
+  else
+      render_error "Employee not found", :not_found
+  end
   end
 
   # activate an employee
@@ -92,24 +79,17 @@ class Api::V1::EmployeesController < ApplicationController
 
   if @employee
     if @employee.employment_status == "active"
-      render json: {
-        message: "Employee is already active"
-      }, status: :unprocessable_entity
+      render_error "Employee already active", :unprocessable_entity
 
     elsif @employee.update(employment_status: "active")
       render :activate, status: :ok
 
     else
-      render json: {
-        message: "Employee activation failed",
-        errors: @employee.errors.full_messages
-      }, status: :unprocessable_entity
+      render_error "Employee activation failed", :unprocessable_entity, @employee.errors.full_messages
     end
 
   else
-    render json: {
-      message: "Employee not found"
-    }, status: :not_found
+    render_error "Employee not found", :not_found
   end
   end
 
@@ -123,5 +103,9 @@ class Api::V1::EmployeesController < ApplicationController
     :joining_date,
     :manager_id
     )
+  end
+  # fetching employees
+  def fetch_employees
+    Employee.all
   end
 end
