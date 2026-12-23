@@ -17,6 +17,72 @@ class EmployeeTest < ActiveSupport::TestCase
     assert employee.errors[:role].any?
   end
 
+  test "employee should be valid" do
+    employee = build_employee
+
+    assert employee.valid?
+  end
+
+  test "email should be present" do
+    employee = build_employee(email: nil)
+
+    assert_not employee.valid?
+    assert employee.errors[:email].any?
+  end
+
+  test "email should be unique" do
+    build_employee.save!
+
+    duplicate = build_employee
+
+    assert_not duplicate.valid?
+    assert duplicate.errors[:email].any?
+  end
+
+  test "invalid email should be rejected" do
+    employee = build_employee(email: "invalidemail")
+
+    assert_not employee.valid?
+    assert employee.errors[:email].any?
+  end
+
+  test "password shorter than six characters is invalid" do
+    employee = build_employee(password: "12345")
+
+    assert_not employee.valid?
+    assert employee.errors[:password].any?
+  end
+
+  test "only one admin should be allowed" do
+    build_employee(
+      email: "admin1@example.com",
+      role: "admin"
+    ).save!
+
+    second_admin = build_employee(
+      email: "admin2@example.com",
+      role: "admin"
+    )
+
+    assert_not second_admin.valid?
+    assert second_admin.errors[:role].any?
+  end
+
+  test "default employment status should be active" do
+    employee = build_employee
+
+    assert_equal "active", employee.employment_status
+  end
+
+  test "invalid employment status should be rejected" do
+    employee = build_employee(employment_status: "unknown")
+
+    assert_not employee.valid?
+    assert employee.errors[:employment_status].any?
+  end
+
+
+
   private
 
   def build_employee(attributes = {})

@@ -2,9 +2,9 @@ default: &default
   adapter: postgresql
   encoding: unicode
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  username: swadeep-chavan
+  username: <%= ENV.fetch("DB_USERNAME", ENV["USER"]) %>
   password: <%= ENV["DB_PASSWORD"] %>
-  host: localhost
+  host: <%= ENV.fetch("DB_HOST", "localhost") %>
 
 development:
   <<: *default
