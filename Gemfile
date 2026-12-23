@@ -18,6 +18,10 @@ group :development do
   gem "rswag-ui"
 end
 
+group :development, :test do
+  gem "dotenv-rails"
+end
+
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 

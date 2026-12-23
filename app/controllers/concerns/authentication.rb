@@ -23,7 +23,13 @@ module Authentication
 
     @current_user = Employee.find_by(id: payload["sub"])
 
-    unauthorized unless @current_user
+    return unauthorized unless @current_user
+
+    unless @current_user.employment_status == "active"
+      render json: {
+        error: "Your account is inactive"
+      }, status: :forbidden
+    end
   end
 
   def unauthorized

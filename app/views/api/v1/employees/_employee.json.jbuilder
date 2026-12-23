@@ -1,0 +1,11 @@
+json.extract! employee,
+                    :id,
+                    :email,
+                    :role,
+                    :first_name,
+                    :last_name,
+                    :phone,
+                    :designation,
+                    :joining_date,
+                    :employment_status,
+                    :manager_id
