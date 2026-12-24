@@ -10,6 +10,7 @@ Rails.application.routes.draw do
         member do
           patch :deactivate
           patch :activate
+          get :team_members
         end
       end
     end

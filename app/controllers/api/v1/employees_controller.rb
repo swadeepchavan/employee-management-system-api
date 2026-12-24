@@ -7,8 +7,8 @@ class Api::V1::EmployeesController < ApplicationController
     "hr" => %w[hr manager employee]
   }.freeze
 
-  before_action :authorize_employee_management
-  before_action :set_employee, only: [ :show, :update, :activate, :deactivate ]
+  before_action :authorize_employee_management, except: [ :team_members ]
+  before_action :authorize_team_members, only: [ :team_members ]
 
   # Fetch all employees
   def index
@@ -71,6 +71,13 @@ class Api::V1::EmployeesController < ApplicationController
     return forbidden if @employee.admin? && !current_user.admin?
 
     update_employment_status("active")
+  end
+
+  def team_members
+    manager = Employee.find_by(id: params[:id])
+    members = manager.team_members
+
+    render :members, formats: [ :json ], status: :ok
   end
 
   private
