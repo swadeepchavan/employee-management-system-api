@@ -110,7 +110,8 @@ class Api::V1::EmployeesController < ApplicationController
       :last_name,
       :phone,
       :designation,
-      :joining_date
+      :joining_date,
+      :manager_id
     )
   end
 
