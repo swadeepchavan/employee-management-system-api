@@ -73,9 +73,16 @@ class Api::V1::EmployeesController < ApplicationController
     update_employment_status("active")
   end
 
+  #Get team member
   def team_members
-    manager = Employee.find_by(id: params[:id])
-    members = manager.team_members
+    @manager = Employee.find_by(id: params[:id])
+
+    return render_error("Manger not found", :not_found) unless @manager
+
+    unless @manager.manager?
+            return render_error("Employee is not a manager", :unprocessable_entity)
+    end
+    @members = @manager.team_members
 
     render :members, formats: [ :json ], status: :ok
   end
@@ -85,6 +92,17 @@ class Api::V1::EmployeesController < ApplicationController
   # Authorize employee management
   def authorize_employee_management
     authorize_role("admin", "hr")
+  end
+
+  # authorize team members
+  def authorize_team_members
+  return if current_user.admin? || current_user.hr?
+
+  if current_user.manager? && current_user.id == params[:id]
+    return
+  end
+
+  forbidden
   end
 
   # Fetch employee by ID
