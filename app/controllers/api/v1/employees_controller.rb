@@ -73,7 +73,7 @@ class Api::V1::EmployeesController < ApplicationController
     update_employment_status("active")
   end
 
-  #Get team member
+  # Get team member
   def team_members
     @manager = Employee.find_by(id: params[:id])
 
