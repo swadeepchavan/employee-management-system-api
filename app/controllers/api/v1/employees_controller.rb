@@ -8,7 +8,7 @@ class Api::V1::EmployeesController < ApplicationController
   }.freeze
 
   before_action :authorize_employee_management
-  before_action :set_employee, only: [ :show, :update, :activate, :deactivate ]
+  before_action :set_employee, only: [ :show, :update, :activate, :deactivate, :assign_department ]
 
   # Fetch all employees
   def index
@@ -71,6 +71,42 @@ class Api::V1::EmployeesController < ApplicationController
     return forbidden if @employee.admin? && !current_user.admin?
 
     update_employment_status("active")
+  end
+
+  def assign_department
+    return forbidden if @employee.admin? && !current_user.admin?
+
+    department = Department.find_by(
+      id: params.require(:department_id)
+    )
+
+    unless department
+      return render json: {
+        message: "Department not found"
+      }, status: :not_found
+    end
+
+    unless department.active?
+      return render json: {
+        message: "Cannot assign employee to an inactive department"
+      }, status: :unprocessable_entity
+    end
+
+    if @employee.department_id == department.id
+      return render json: {
+        message: "Employee already belongs to this department"
+      }, status: :unprocessable_entity
+    end
+
+    if @employee.update(department: department)
+      @message = "Department assigned successfully"
+
+      render :show, formats: [ :json ], status: :ok
+    else
+      render json: {
+        errors: @employee.errors.full_messages
+      }, status: :unprocessable_entity
+    end
   end
 
   private

@@ -1,6 +1,8 @@
 class Employee < ApplicationRecord
   has_secure_password
 
+  belongs_to :department, optional: true
+
   # Manager hierarchy
   belongs_to :manager,
              class_name: "Employee",

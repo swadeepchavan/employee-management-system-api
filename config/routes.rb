@@ -10,6 +10,15 @@ Rails.application.routes.draw do
         member do
           patch :deactivate
           patch :activate
+          patch :assign_department
+        end
+      end
+
+      resources :departments, only: [ :index, :show, :create, :update ] do
+        member do
+          patch :deactivate
+          patch :activate
+          get :employees
         end
       end
     end
