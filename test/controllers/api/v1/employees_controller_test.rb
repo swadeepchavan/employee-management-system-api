@@ -6,6 +6,14 @@ class Api::V1::EmployeesControllerTest < ActionDispatch::IntegrationTest
     @hr = create_employee("hr")
     @manager = create_employee("manager")
     @employee = create_employee("employee")
+
+    @department = Department.create!(
+      name: "Engineering-#{SecureRandom.hex(6)}"
+    )
+
+    @another_department = Department.create!(
+      name: "Finance-#{SecureRandom.hex(6)}"
+    )
   end
 
   test "admin can create HR" do
@@ -196,6 +204,116 @@ class Api::V1::EmployeesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_not response.parsed_body["employee"].key?("password_digest")
+  end
+
+  # Department assignment
+
+  test "admin can assign department to employee" do
+    patch "/api/v1/employees/#{@employee.id}/assign_department",
+      params: { department_id: @department.id },
+      headers: auth_headers(@admin),
+      as: :json
+
+    assert_response :ok
+    assert_equal @department.id, @employee.reload.department_id
+  end
+
+  test "HR can assign department to employee" do
+    patch "/api/v1/employees/#{@employee.id}/assign_department",
+      params: { department_id: @department.id },
+      headers: auth_headers(@hr),
+      as: :json
+
+    assert_response :ok
+    assert_equal @department.id, @employee.reload.department_id
+  end
+
+  test "manager cannot assign department" do
+    patch "/api/v1/employees/#{@employee.id}/assign_department",
+      params: { department_id: @department.id },
+      headers: auth_headers(@manager),
+      as: :json
+
+    assert_response :forbidden
+    assert_nil @employee.reload.department_id
+  end
+
+  test "employee cannot assign department" do
+    patch "/api/v1/employees/#{@employee.id}/assign_department",
+      params: { department_id: @department.id },
+      headers: auth_headers(@employee),
+      as: :json
+
+    assert_response :forbidden
+    assert_nil @employee.reload.department_id
+  end
+
+  test "department assignment without token returns unauthorized" do
+    patch "/api/v1/employees/#{@employee.id}/assign_department",
+      params: { department_id: @department.id },
+      as: :json
+
+    assert_response :unauthorized
+    assert_nil @employee.reload.department_id
+  end
+
+  test "employee cannot be assigned to inactive department" do
+    @department.update!(active: false)
+
+    patch "/api/v1/employees/#{@employee.id}/assign_department",
+      params: { department_id: @department.id },
+      headers: auth_headers(@admin),
+      as: :json
+
+    assert_response :unprocessable_entity
+    assert_nil @employee.reload.department_id
+  end
+
+  test "employee cannot be assigned to same department twice" do
+    @employee.update!(department: @department)
+
+    patch "/api/v1/employees/#{@employee.id}/assign_department",
+      params: { department_id: @department.id },
+      headers: auth_headers(@admin),
+      as: :json
+
+    assert_response :unprocessable_entity
+    assert_equal @department.id, @employee.reload.department_id
+  end
+
+  test "assignment to unknown department returns not found" do
+    patch "/api/v1/employees/#{@employee.id}/assign_department",
+      params: { department_id: SecureRandom.uuid },
+      headers: auth_headers(@admin),
+      as: :json
+
+    assert_response :not_found
+    assert_nil @employee.reload.department_id
+  end
+
+  test "HR can transfer employee to another department" do
+    @employee.update!(department: @department)
+
+    patch "/api/v1/employees/#{@employee.id}/assign_department",
+      params: { department_id: @another_department.id },
+      headers: auth_headers(@hr),
+      as: :json
+
+    assert_response :ok
+    assert_equal @another_department.id, @employee.reload.department_id
+
+    assert_not @department.employees.exists?(@employee.id)
+    assert @another_department.employees.exists?(@employee.id)
+  end
+
+  test "HR cannot assign department to admin" do
+    patch "/api/v1/employees/#{@admin.id}/assign_department",
+      params: { department_id: @department.id },
+      headers: auth_headers(@hr),
+      as: :json
+
+    assert_response :forbidden
+    assert_nil @admin.reload.department_id
   end
 
   private
