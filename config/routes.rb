@@ -17,6 +17,13 @@ Rails.application.routes.draw do
           get :team_members
         end
       end
+
+       resources :leave_requests, only: [ :index, :show, :create ] do
+        member do
+          patch :approve
+          patch :reject
+        end
+      end
     end
   end
 end

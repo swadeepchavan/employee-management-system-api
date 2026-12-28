@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_051832) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_071040) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -32,5 +32,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_051832) do
     t.index ["role"], name: "index_employees_single_admin", unique: true, where: "((role)::text = 'admin'::text)"
   end
 
+  create_table "leave_requests", force: :cascade do |t|
+    t.uuid "employee_id", null: false
+    t.date "start_date", null: false
+    t.date "end_date", null: false
+    t.string "leave_type", null: false
+    t.text "reason", null: false
+    t.string "status", default: "pending", null: false
+    t.uuid "reviewed_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["employee_id"], name: "index_leave_requests_on_employee_id"
+    t.index ["reviewed_by_id"], name: "index_leave_requests_on_reviewed_by_id"
+  end
+
   add_foreign_key "employees", "employees", column: "manager_id"
+  add_foreign_key "leave_requests", "employees"
+  add_foreign_key "leave_requests", "employees", column: "reviewed_by_id"
 end

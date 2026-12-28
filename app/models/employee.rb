@@ -14,6 +14,8 @@ class Employee < ApplicationRecord
            dependent: :nullify,
            inverse_of: :manager # we need to specify the inverse_of for the team_members association as well, so that Rails can correctly associate team members with their manager.
 
+  # An employee can have the multiple leave requests
+  has_many :leave_requests, dependent: :destroy
   # Role management
   enum :role, {
     employee: "employee",

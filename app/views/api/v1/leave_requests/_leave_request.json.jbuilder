@@ -1,0 +1,10 @@
+json.id leave_request.id
+json.employee_id leave_request.employee_id
+json.start_date leave_request.start_date
+json.end_date leave_request.end_date
+json.leave_type leave_request.leave_type
+json.reason leave_request.reason
+json.status leave_request.status
+json.reviewed_by_id leave_request.reviewed_by_id
+json.created_at leave_request.created_at
+json.updated_at leave_request.updated_at
