@@ -10,6 +10,12 @@ class Api::V1::EmployeesController < ApplicationController
   before_action :authorize_employee_management, except: [ :team_members ]
   before_action :authorize_team_members, only: [ :team_members ]
 
+  before_action :set_employee, only: [
+  :show,
+  :update,
+  :activate,
+  :deactivate
+  ]
   # Fetch all employees
   def index
     @employees = fetch_employees
@@ -85,6 +91,15 @@ class Api::V1::EmployeesController < ApplicationController
     @members = @manager.team_members
 
     render :members, formats: [ :json ], status: :ok
+  end
+
+  # Get the hierarchy
+  def hierarchy
+    @admin = Employee.find_by(role: :admin)
+
+    return render_error("Admin not found") unless @admin
+
+    render :hierarchy, format: [ :json ], status: :ok
   end
 
   private

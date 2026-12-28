@@ -7,6 +7,10 @@ Rails.application.routes.draw do
       get "me", to: "authentication#me"
 
       resources :employees, only: [ :index, :show, :create, :update ] do
+        collection do
+          get :hierarchy
+        end
+
         member do
           patch :deactivate
           patch :activate
