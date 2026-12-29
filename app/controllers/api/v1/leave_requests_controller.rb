@@ -2,6 +2,7 @@ class Api::V1::LeaveRequestsController < ApplicationController
   include Authentication
   include Api::V1::ErrorHandler
 
+  # Get all leave request
   def index
     if current_user.hr?
       @leave_requests = LeaveRequest.all
@@ -14,6 +15,7 @@ class Api::V1::LeaveRequestsController < ApplicationController
 
     render :index, formats: [:json], status: :ok
   end
+  # Create leave request
   def create
     @leave_request = current_user.leave_requests.new(leave_request_params)
 
