@@ -26,7 +26,7 @@ class Api::V1::LeaveRequestsController < ApplicationController
     end
   end
 
-  # Get specific leave request with rbac (like employee can see his own request only and hr can see the leave of any employee with id)
+  # Get specific leave request with rbac (like employee can see his own request only and hr can see the leave request of any employee with id)
   def show
     unless current_user.hr? || current_user.employee?
       return render_error("You are not authorized", :forbidden)
