@@ -198,6 +198,37 @@ class Api::V1::EmployeesControllerTest < ActionDispatch::IntegrationTest
     assert_not response.parsed_body["employee"].key?("password_digest")
   end
 
+  # Swadeeps's tests
+  test "Hr can assign employee to a manager" do
+    patch "/api/v1/employees/#{@employee.id}",
+     params: {
+      employee: {
+        manager_id: @manager.id
+      }
+     },
+     headers: auth_headers(@hr),
+     as: :json
+
+     assert_response :ok
+     assert_equal @manager.id, @employee.reload.manager_id
+  end
+
+  test "Hr cannot assign an invalid manager to employee" do
+    invalid_manager_id = SecureRandom.uuid
+
+    patch "/api/v1/employees/#{@employee.id}",
+      params: {
+        employee: {
+          manager_id: invalid_manager_id
+        }
+      },
+      headers: auth_headers(@hr),
+      as: :json
+
+      assert_response :unprocessable_entity
+      assert_nil @employee.reload.manager_id
+  end
+
   private
 
   def create_employee(role)
