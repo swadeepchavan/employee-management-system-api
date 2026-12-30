@@ -1,4 +1,3 @@
-
 class Api::V1::EmployeesController < ApplicationController
   include Api::V1::ErrorHandler
 
